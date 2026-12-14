@@ -10,6 +10,11 @@ foreach ($countTables as $table=>$label) {
 }
 $stokResult = $conn->query("SELECT COALESCE(SUM(jumlah_stok),0) AS total FROM stok_gudang");
 $totalStok = (float)($stokResult->fetch_assoc()['total'] ?? 0);
+$prefRow=$conn->query('SELECT preferences FROM users WHERE id='.(int)current_user()['id'])->fetch_assoc();
+$userPref=json_decode($prefRow['preferences']??'{}',true)?:[];
+$globalThreshold=$conn->query("SELECT setting_value FROM system_settings WHERE setting_key='low_stock_threshold'")->fetch_assoc()['setting_value'] ?? 10;
+$threshold=(int)($userPref['low_stock']??$globalThreshold);
+$lowStock=$conn->query('SELECT COUNT(*) AS total FROM stok_gudang WHERE jumlah_stok <= '.max(0,$threshold))->fetch_assoc()['total'] ?? 0;
 $recent = $conn->query("SELECT p.id_Panen, p.tanggal_Panen, p.berat_kg, p.grade, l.nama_Lahan, b.nama_Barang
                         FROM panen p JOIN lahan l ON p.id_Lahan=l.id_Lahan
                         JOIN barang b ON p.id_Barang=b.id_Barang
@@ -22,6 +27,7 @@ $recent = $conn->query("SELECT p.id_Panen, p.tanggal_Panen, p.berat_kg, p.grade,
     </div>
     <div class="banner-mark">🌾</div>
 </section>
+<div class="alert <?= $lowStock>0?'alert-warning':'' ?>">Peringatan stok: <?= (int)$lowStock ?> item memiliki jumlah stok pada atau di bawah batas <?= number_format($threshold) ?> unit sesuai preferensi akun.</div>
 <div class="section-heading"><div><h2>Ringkasan Sistem</h2><p>Ikhtisar data yang tersimpan di database.</p></div></div>
 <div class="stats-grid">
     <?php

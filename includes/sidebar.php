@@ -33,6 +33,10 @@ $transactionMenu = [
                 <span class="nav-icon">↗</span> <?= e($label) ?>
             </a>
         <?php endforeach; ?>
+        <div class="menu-label">AKUN</div>
+        <a href="index.php?page=settings" class="<?= $page === 'settings' ? 'active' : '' ?>"><span class="nav-icon">⚙</span> Pengaturan Akun</a>
+        <?php if (is_admin()): ?><a href="index.php?page=users" class="<?= $page === 'users' ? 'active' : '' ?>"><span class="nav-icon">♧</span> Manajemen Pengguna</a><?php endif; ?>
+        <a href="auth/logout.php"><span class="nav-icon">↪</span> Logout</a>
     </nav>
-    <div class="sidebar-bottom"><span class="version">SIM-Tani v1.1</span><small>Sistem Informasi Kelompok Tani</small></div>
+    <div class="sidebar-bottom"><span class="version">SIM-Tani v1.2</span><small>Sistem Informasi Kelompok Tani</small></div>
 </aside>

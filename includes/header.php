@@ -10,8 +10,9 @@
             <span class="theme-toggle-text" id="themeToggleText">Mode Gelap</span>
         </button>
         <div class="profile">
-            <div class="avatar">A</div>
-            <div><strong>Administrator</strong><small>Pengelola Sistem</small></div>
+            <div class="avatar"><?= e(strtoupper(substr(current_user()['name'] ?? 'U',0,1))) ?></div>
+            <div><strong><?= e(current_user()['name'] ?? 'Pengguna') ?></strong><small><?= is_admin() ? 'Administrator' : 'User' ?></small></div>
+            <a class="profile-settings" href="index.php?page=settings" title="Pengaturan akun">⚙</a>
         </div>
     </div>
 </header>

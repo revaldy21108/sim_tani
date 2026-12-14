@@ -1,14 +1,18 @@
 <?php
 require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/includes/functions.php";
+require_once __DIR__ . "/includes/auth.php";
+require_login();
+refresh_user($conn);
 $schema = require __DIR__ . "/config/schema.php";
 
 $page = $_GET['page'] ?? 'dashboard';
-$allowedPages = array_merge(['dashboard'], array_keys($schema));
+$allowedPages = array_merge(['dashboard','settings','users'], array_keys($schema));
 if (!in_array($page, $allowedPages, true)) {
     $page = 'dashboard';
 }
-$pageTitle = $page === 'dashboard' ? 'Dashboard' : ($schema[$page]['title'] ?? 'SIM-Tani');
+$pageTitle = $page === 'dashboard' ? 'Dashboard' : (['settings'=>'Pengaturan Akun','users'=>'Manajemen Pengguna'][$page] ?? ($schema[$page]['title'] ?? 'SIM-Tani'));
+if ($page === 'users' && !is_admin()) { http_response_code(403); exit('Akses ditolak.'); }
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -39,7 +43,11 @@ $pageTitle = $page === 'dashboard' ? 'Dashboard' : ($schema[$page]['title'] ?? '
         <section class="content">
             <?php
             $file = __DIR__ . "/pages/" . $page . ".php";
-            if (is_file($file)) {
+            if ($page === 'settings') {
+                include __DIR__ . "/pages/settings.php";
+            } elseif ($page === 'users') {
+                include __DIR__ . "/pages/users.php";
+            } elseif (is_file($file)) {
                 include $file;
             } elseif ($page === 'dashboard') {
                 include __DIR__ . "/pages/dashboard.php";

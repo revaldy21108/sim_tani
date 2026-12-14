@@ -61,4 +61,5 @@
             sidebar.classList.toggle('sidebar-open');
         });
     }
-})();
+})();// Partikel dekoratif saat pointer bergerak di area banner dashboard.
+document.addEventListener('DOMContentLoaded',()=>{const banner=document.querySelector('.welcome-banner');if(!banner)return;let last=0;banner.addEventListener('pointermove',e=>{const now=Date.now();if(now-last<45)return;last=now;const r=banner.getBoundingClientRect();const p=document.createElement('i');p.className='particle';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';p.style.setProperty('--dx',(Math.random()*70-35)+'px');p.style.setProperty('--dy',(Math.random()*-65-10)+'px');banner.appendChild(p);setTimeout(()=>p.remove(),1900);});});
